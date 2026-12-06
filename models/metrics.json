@@ -1,0 +1,62 @@
+{
+  "name": "Random Forest (documented configuration)",
+  "version": "prototype-v2",
+  "accuracy": 0.9325757575757576,
+  "precision": 0.9332988697349163,
+  "recall": 0.9325757575757576,
+  "f1": 0.9316678319252995,
+  "macro_f1": 0.9217009681223081,
+  "cv_f1": 0.9265395050161509,
+  "cv_std": 0.008182572924243486,
+  "parameters": {
+    "n_estimators": 100,
+    "max_depth": 10,
+    "min_samples_split": 5,
+    "min_samples_leaf": 2,
+    "random_state": 42
+  },
+  "feature_importance": {
+    "extra_loss_dB": 0.2752697557833165,
+    "osnr_dB": 0.10327655451003367,
+    "q_dB": 0.11840256345548159,
+    "log10_pre_fec_ber": 0.13272900212173105,
+    "rx_power_dBm": 0.3703221241294372
+  },
+  "confusion_matrix": [
+    [
+      653,
+      3,
+      0,
+      4,
+      0
+    ],
+    [
+      27,
+      304,
+      27,
+      2,
+      0
+    ],
+    [
+      0,
+      11,
+      145,
+      0,
+      0
+    ],
+    [
+      8,
+      7,
+      0,
+      69,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      60
+    ]
+  ]
+}
