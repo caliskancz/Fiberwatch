@@ -10,7 +10,7 @@ PORT = 8501
 
 server = subprocess.Popen(
     [
-        str(ROOT / ".venv" / "Scripts" / "python.exe"),
+        sys.executable,
         "-m",
         "streamlit",
         "run",
@@ -31,6 +31,9 @@ for _ in range(100):
             break
 
 try:
-    server.wait()
+    return_code = server.wait()
 except KeyboardInterrupt:
     server.terminate()
+    server.wait()
+else:
+    sys.exit(return_code)

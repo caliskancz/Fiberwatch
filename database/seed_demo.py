@@ -5,7 +5,6 @@ from database.db import (
     save_fault_record,
     save_prediction_feedback,
 )
-from config.features import STATUSES
 
 
 DEMO_RECORDS = (
@@ -76,59 +75,8 @@ DEMO_RECORDS = (
 )
 
 
-def purge_trial_records():
-    """Remove only clearly identifiable previous trial/test records."""
-    trial_technicians = (
-        "aaa",
-        "bbb",
-        "Test Tekniker",
-        "Workflow Test",
-        "Ceyda",
-    )
-
-    with get_connection() as connection:
-        rows = connection.execute(
-            """
-            SELECT id
-            FROM fault_records
-            WHERE LOWER(COALESCE(technician_name, '')) IN (
-                'aaa', 'bbb', 'test tekniker', 'workflow test', 'ceyda'
-            )
-               OR LOWER(COALESCE(notes, '')) LIKE '%test%'
-               OR LOWER(COALESCE(notes, '')) LIKE '%trial%'
-               OR LOWER(COALESCE(customer_id, '')) LIKE 'test%'
-               OR LOWER(COALESCE(device_id, '')) LIKE 'test%'
-            """
-        ).fetchall()
-
-        record_ids = [row["id"] for row in rows]
-        for record_id in record_ids:
-            connection.execute(
-                """
-                DELETE FROM verified_training_pool
-                WHERE feedback_id IN (
-                    SELECT id FROM technician_feedback
-                    WHERE fault_record_id=?
-                )
-                """,
-                (record_id,),
-            )
-            connection.execute(
-                "DELETE FROM technician_feedback WHERE fault_record_id=?",
-                (record_id,),
-            )
-            connection.execute(
-                "DELETE FROM fault_records WHERE id=?",
-                (record_id,),
-            )
-        connection.commit()
-
-    return len(record_ids)
-
-
 def seed_demo_data():
-    """Seed demo records once and keep them in sync without duplicates."""
-    purge_trial_records()
+    """Insert missing demo records and feedback without changing existing data."""
 
     record_ids = {}
     with get_connection() as connection:
@@ -166,38 +114,47 @@ def seed_demo_data():
     resolved_id = record_ids["demo-resolved-yes-01"]
     closed_id = record_ids["demo-closed-no-01"]
 
-    save_prediction_feedback(
-        fault_record_id=resolved_id,
-        original_predicted_class=1,
-        is_prediction_correct="Yes",
-        feedback_by="[Demo] Elif Demir",
-        model_version="prototype-v2",
-        original_prediction_confidence=0.956,
-        technician_notes="[DEMO] Confirmed after field inspection.",
-        actual_class=1,
+    demo_feedback = (
+        {
+            "fault_record_id": resolved_id,
+            "original_predicted_class": 1,
+            "is_prediction_correct": "Yes",
+            "feedback_by": "[Demo] Elif Demir",
+            "model_version": "prototype-v2",
+            "original_prediction_confidence": 0.956,
+            "technician_notes": "[DEMO] Confirmed after field inspection.",
+            "actual_class": 1,
+        },
+        {
+            "fault_record_id": closed_id,
+            "original_predicted_class": 3,
+            "is_prediction_correct": "No",
+            "feedback_by": "[Demo] Can Aydin",
+            "model_version": "prototype-v2",
+            "original_prediction_confidence": 0.642,
+            "technician_notes": "[DEMO] Final inspection confirmed a different class.",
+            "actual_class": 4,
+        },
+        {
+            "fault_record_id": in_progress_id,
+            "original_predicted_class": 2,
+            "is_prediction_correct": "Uncertain",
+            "feedback_by": "[Demo] Mehmet Yildiz",
+            "model_version": "prototype-v2",
+            "original_prediction_confidence": 0.731,
+            "technician_notes": "[DEMO] Additional inspection is required.",
+            "actual_class": None,
+        },
     )
 
-    save_prediction_feedback(
-        fault_record_id=closed_id,
-        original_predicted_class=3,
-        is_prediction_correct="No",
-        feedback_by="[Demo] Can Aydin",
-        model_version="prototype-v2",
-        original_prediction_confidence=0.642,
-        technician_notes="[DEMO] Final inspection confirmed a different class.",
-        actual_class=4,
-    )
-
-    save_prediction_feedback(
-        fault_record_id=in_progress_id,
-        original_predicted_class=2,
-        is_prediction_correct="Uncertain",
-        feedback_by="[Demo] Mehmet Yildiz",
-        model_version="prototype-v2",
-        original_prediction_confidence=0.731,
-        technician_notes="[DEMO] Additional inspection is required.",
-        actual_class=None,
-    )
+    for feedback in demo_feedback:
+        with get_connection() as connection:
+            existing_feedback = connection.execute(
+                "SELECT 1 FROM technician_feedback WHERE fault_record_id=?",
+                (feedback["fault_record_id"],),
+            ).fetchone()
+        if existing_feedback is None:
+            save_prediction_feedback(**feedback)
 
     with get_connection() as connection:
         existing_statuses = {

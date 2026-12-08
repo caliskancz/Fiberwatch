@@ -5,3 +5,9 @@ __pycache__/
 .streamlit/secrets.toml
 database/fiberwatch.db
 models/archives/
+.venv_test_backup/
+*.tmp
+*.log
+*.bak
+.env
+.env.*

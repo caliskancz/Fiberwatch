@@ -6,16 +6,9 @@
 
 ## Windows Kurulum ve Çalıştırma
 
-```powershell
-cd <proje-klasoru>
-python -m venv .venv
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m streamlit run dashboard/app.py
-```
+Bilgisayarda Python 3.13 ve Python Launcher kurulu olmalıdır. Proje klasöründeki `run_fiberwatch.bat` dosyasına çift tıklayın. Başlatıcı varsayılan Python sürümünü kullanmaz; önce `py -3.13` ile seçim yapar. Python Launcher 3.13'ü sağlayıcı etiketiyle listeliyorsa, yüklü runtime listesinden Python 3.13 etiketini seçer. Her iki durumda da `.venv` yalnızca Python 3.13 ile oluşturulur; ilk kurulumda sanal ortamın içindeki `pip` güncellenir ve `requirements.txt` bağımlılıkları yüklenir. Sonraki çalıştırmalarda sanal ortamın Python sürümü doğrulanır ve bağımlılıklar kontrol edilir; zaten kurulu ve uyumlu paketler yeniden yüklenmez. `.venv` eksik, çalışmıyor veya Python 3.13 dışında bir sürüm kullanıyorsa yeniden oluşturulur.
 
-Windows'ta `run_fiberwatch.bat` dosyasına çift tıklayarak uygulamayı başlatabilir ve tarayıcıda açabilirsiniz.
+Python 3.13 bulunamazsa, bağımlılıklar yüklenemezse veya uygulama başlatılamazsa anlaşılır bir hata gösterilir ve pencere açık kalır.
 
 ## İlk Çalıştırma ve Demo Veriler
 
