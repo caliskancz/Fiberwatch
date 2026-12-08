@@ -1,6 +1,7 @@
 @echo off
 setlocal
-cd /d "%~dp0"
+set "PROJECT_DIR=%~dp0"
+cd /d "%PROJECT_DIR%"
 
 set "NEED_VENV=0"
 set "NEED_PIP_UPGRADE=0"
@@ -93,7 +94,13 @@ if "%NEED_PIP_UPGRADE%"=="1" (
 )
 
 echo [3/4] requirements.txt bagimliliklari kontrol ediliyor, eksikler yukleniyor...
-".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -r requirements.txt
+if not exist "%PROJECT_DIR%requirements.txt" (
+    echo HATA: requirements.txt proje klasorunde bulunamadi.
+    echo Beklenen dosya: "%PROJECT_DIR%requirements.txt"
+    pause
+    exit /b 1
+)
+".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -r "%PROJECT_DIR%requirements.txt"
 if errorlevel 1 (
     echo HATA: Bagimliliklar yuklenemedi.
     echo Internet baglantinizi, requirements.txt dosyasini ve Python 3.13 surumunu kontrol edin.
